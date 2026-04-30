@@ -1,0 +1,149 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+/* ── Root layout ── */
+.landing-root {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: linear-gradient(
+    160deg,
+    #0a0118 0%,
+    #130a2e 15%,
+    #1a0f3d 28%,
+    #0d1a3a 42%,
+    #0a1628 55%,
+    #131a35 68%,
+    #1e0f3a 82%,
+    #0a0118 100%
+  );
+  min-height: 100vh;
+}
+
+/* ── Typography ── */
+.display-font {
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+/* ── Scroll reveal animation ── */
+.reveal-base {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-base.rv {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── Floating background orbs ── */
+.orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(130px);
+  opacity: 0.18;
+  pointer-events: none;
+  animation: orbFloat 8s ease-in-out infinite;
+}
+
+@keyframes orbFloat {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-20px) scale(1.05);
+  }
+}
+
+/* ── Animated gradient headline text ── */
+@keyframes gradShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.grad-text {
+  background: linear-gradient(270deg, #c084fc, #818cf8, #38bdf8, #f472b6, #c084fc);
+  background-size: 300% 300%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradShift 5s ease infinite;
+}
+
+/* ── Bot illustration float ── */
+.bot-float {
+  animation: botBob 4s ease-in-out infinite;
+}
+
+@keyframes botBob {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(1deg);
+  }
+}
+
+/* ── Glass card ── */
+.glass {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+}
+
+.glass:hover {
+  transform: translateY(-5px);
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: 0 24px 48px -12px rgba(139, 92, 246, 0.3);
+}
+
+/* ── Section label pill ── */
+.section-label {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 4px 14px;
+  border-radius: 99px;
+  background: rgba(139, 92, 246, 0.15);
+  color: #c084fc;
+  border: 1px solid rgba(192, 132, 252, 0.25);
+}
+
+/* ── Gradient border card ── */
+.grad-border {
+  position: relative;
+  border-radius: 18px;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(139, 92, 246, 0.4) 0%,
+    rgba(59, 130, 246, 0.2) 50%,
+    rgba(16, 185, 129, 0.2) 100%
+  );
+}
+
+.grad-border-inner {
+  border-radius: 17px;
+  background: rgba(15, 12, 40, 0.85);
+  height: 100%;
+}
+
+/* ── Step row container ── */
+.step-row {
+  position: relative;
+}
+
+/* ── Use-case pill tag hover ── */
+.pill-tag {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.pill-tag:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px -6px rgba(139, 92, 246, 0.4);
+}
