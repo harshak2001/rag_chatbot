@@ -17,7 +17,10 @@ const tools = {
     description:
       "Fetch a web page URL provided by the user, extract its text content, and index it into the knowledge base so follow-up questions can be answered. Call this whenever the user shares a URL and wants to discuss, summarise, or ask questions about the page.",
     inputSchema: z.object({
-      url: z.string().url().describe("The full URL of the web page to fetch and index"),
+      url: z
+        .string()
+        .url()
+        .describe("The full URL of the web page to fetch and index"),
     }),
     execute: async ({ url }) => {
       const result = await processUrl(url);
@@ -29,7 +32,8 @@ const tools = {
   }),
 
   searchKnowledgeBase: tool({
-    description: "Search the uploaded document knowledge base. Call this whenever the user asks about anything that could be in an uploaded document.",
+    description:
+      "Search the uploaded document knowledge base. Call this whenever the user asks about anything that could be in an uploaded document.",
     inputSchema: z.object({
       query: z.string().describe("The search query to find relevant documents"),
     }),
@@ -63,7 +67,12 @@ const tools = {
         // No threshold for broad queries so nothing is filtered out.
         const threshold = isBroad ? undefined : 0.28;
         const limit = isBroad ? 20 : 12;
-        const results = await searchDocuments(query, limit, threshold, extraQueries);
+        const results = await searchDocuments(
+          query,
+          limit,
+          threshold,
+          extraQueries,
+        );
 
         if (results.length === 0) {
           return "No relevant information found in the knowledge base.";
@@ -71,7 +80,10 @@ const tools = {
 
         // Format results for the AI with similarity scores for context ranking.
         const formattedResults = results
-          .map((r, i) => `[${i + 1}] (relevance: ${(r.similarity * 100).toFixed(0)}%)\n${r.content}`)
+          .map(
+            (r, i) =>
+              `[${i + 1}] (relevance: ${(r.similarity * 100).toFixed(0)}%)\n${r.content}`,
+          )
           .join("\n\n---\n\n");
 
         return `Found ${results.length} relevant chunks:\n\n${formattedResults}`;
@@ -90,9 +102,12 @@ export type ChatMessage = UIMessage<never, UIDataTypes, ChatTools>;
 // Each model has its own separate daily token quota on Groq's free tier.
 // When one is exhausted the route automatically retries with the next.
 const MODEL_CHAIN = [
-  { id: "llama-3.3-70b-versatile",                  label: "Llama 3.3 70B"   },
-  { id: "meta-llama/llama-4-scout-17b-16e-instruct", label: "Llama 4 Scout 17B" },
-  { id: "llama-3.1-8b-instant",                      label: "Llama 3.1 8B"   },
+  // { id: "llama-3.3-70b-versatile",                  label: "Llama 3.3 70B"   },
+  {
+    id: "meta-llama/llama-4-scout-17b-16e-instruct",
+    label: "Llama 4 Scout 17B",
+  },
+  { id: "llama-3.1-8b-instant", label: "Llama 3.1 8B" },
 ] as const;
 
 function isRateLimitError(message: string) {
@@ -111,7 +126,6 @@ function parseRetryAfter(message: string): number | null {
   return mins * 60 + secs;
 }
 
-
 export async function POST(req: Request) {
   try {
     const apiKey = process.env.GROQ_API_KEY;
@@ -128,7 +142,7 @@ export async function POST(req: Request) {
 
     // llama3-8b-8192 is fast and free on Groq; swap to llama3-70b-8192 for more power
     const result = streamText({
-      model: groq("llama-3.3-70b-versatile"),
+      model: groq("openai/gpt-oss-20b"),
       messages: await convertToModelMessages(messages),
       tools,
       system: `You are a helpful assistant with access to uploaded documents and web pages.
@@ -159,7 +173,9 @@ For any question about document or web page content, search the knowledge base f
     if (isRateLimit) {
       // Try to parse the exact wait time from Groq's error, e.g. "Please try again in 2m18.24s."
       let retryAfterSeconds: number | null = null;
-      const timeMatch = message.match(/try again in\s+(?:(\d+)m)?(\d+(?:\.\d+)?)s/i);
+      const timeMatch = message.match(
+        /try again in\s+(?:(\d+)m)?(\d+(?:\.\d+)?)s/i,
+      );
       if (timeMatch) {
         const mins = timeMatch[1] ? parseInt(timeMatch[1], 10) : 0;
         const secs = Math.ceil(parseFloat(timeMatch[2]));
@@ -169,10 +185,10 @@ For any question about document or web page content, search the knowledge base f
       return new Response(
         JSON.stringify({
           error: "rate_limit",
-          message: message,          // forward the full Groq message
-          retryAfterSeconds,         // null if we couldn't parse it
+          message: message, // forward the full Groq message
+          retryAfterSeconds, // null if we couldn't parse it
         }),
-        { status: 429, headers: { "Content-Type": "application/json" } }
+        { status: 429, headers: { "Content-Type": "application/json" } },
       );
     }
 
